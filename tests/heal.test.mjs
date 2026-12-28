@@ -25,3 +25,55 @@ test('streams chunks progressively without mutating raw buffer and supports CJS'
   assert.equal(s.current(), '');
   assert.equal(cjs.healMarkdown('```js\n1+1'), '```js\n1+1\n```');
 });
+
+test('heals every prefix of realistic streamed Markdown without losing raw text', () => {
+  const documents = [
+    [
+      '# Getting started',
+      '',
+      'Install **the package** with `npm install`.',
+      'Read [the guide](https://example.com/docs) and ![diagram](diagram.png).',
+      '',
+      '| Command | Description |',
+      '| --- | --- |',
+      '| build | Compile the project |',
+      '',
+      '```ts',
+      'const message = "Hello 🌍";',
+      'console.log(message);',
+      '```',
+    ].join('\n'),
+    [
+      '## Notes',
+      '',
+      '- *Emphasis* and ~~obsolete~~ instructions',
+      '- A nested **bold and _italic_** phrase',
+      '',
+      '$$',
+      'E = mc^2',
+      '$$',
+      '',
+      '> Unicode: café, தமிழ், 🎉',
+    ].join('\n'),
+  ];
+
+  for (const document of documents) {
+    const stream = createStreamHealer();
+    assert.equal(stream.raw(), '');
+    assert.equal(stream.current(), healMarkdown(''));
+
+    for (let end = 1; end <= document.length; end += 1) {
+      const prefix = document.slice(0, end);
+      const healed = healMarkdown(prefix);
+      assert.equal(typeof healed, 'string', `prefix length ${end}`);
+      assert.equal(stream.push(document.slice(end - 1, end)), healed);
+      assert.equal(stream.current(), healed);
+      assert.equal(stream.raw(), prefix);
+    }
+
+    assert.equal(stream.raw(), document);
+    stream.reset();
+    assert.equal(stream.raw(), '');
+    assert.equal(stream.current(), '');
+  }
+});
