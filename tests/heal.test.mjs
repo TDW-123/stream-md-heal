@@ -15,6 +15,25 @@ test('heals code fences, inline code, emphasis, links, tables, and math', () => 
   assert.equal(healMarkdown('$$\nE = mc^2'), '$$\nE = mc^2\n$$');
 });
 
+test('previews task-list markers without changing later chunks', () => {
+  const s = createStreamHealer();
+  assert.equal(s.push('Plan:\r\n  - ['), 'Plan:\r\n  - [ ]');
+  assert.equal(s.raw(), 'Plan:\r\n  - [');
+  assert.equal(s.push('x'), 'Plan:\r\n  - [x]');
+  assert.equal(s.push('] done'), 'Plan:\r\n  - [x] done');
+  assert.equal(s.current(), s.raw());
+});
+
+test('limits checkbox completion to the last list marker', () => {
+  assert.equal(healMarkdown('- ['), '- [ ]');
+  assert.equal(healMarkdown('- [ '), '- [ ]');
+  assert.equal(healMarkdown('- [X'), '- [X]');
+  assert.equal(healMarkdown('- [ ] next'), '- [ ] next');
+  assert.equal(healMarkdown('- [\nnext'), '- [\nnext');
+  assert.equal(healMarkdown('not a list - ['), 'not a list - []');
+  assert.equal(healMarkdown('- [docs'), '- [docs]');
+});
+
 test('streams chunks progressively without mutating raw buffer and supports CJS', () => {
   const cjs = require('../dist/index.cjs');
   const s = createStreamHealer();

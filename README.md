@@ -16,6 +16,7 @@ When LLMs stream tokens, Markdown parsers break halfway through code fences, tab
 | --- | --- |
 | ```` ```ts\nconst a = 1; ```` | ```` ```ts\nconst a = 1;\n``` ```` |
 | `This is **very bold` | `This is **very bold**` |
+| `- [` | `- [ ]` |
 | `See [docs](https://example.com` | `See [docs](https://example.com)` |
 
 ## Benchmark
@@ -50,7 +51,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add a healer pass in `src/healers/`.
 3. Add `underscore-emphasis` (`__bold__` / `_italic_`) healer
 4. Add `footnote` healer for dangling `[^1` references
 5. Add `callout` healer for GitHub `> [!NOTE]` blocks
-6. Add `task-list` healer for incomplete `- [` checkboxes
+6. ~~Add `task-list` healer for incomplete `- [` checkboxes~~ (implemented)
 7. Add `setext-heading` guard preventing bold flicker during streaming
 8. Add `mermaid` fence validator/healer
 9. Add Web `TransformStream` adapter (`createMarkdownHealStream()`)

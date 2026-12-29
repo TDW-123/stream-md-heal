@@ -35,6 +35,6 @@ export function createStreamHealer(healers: readonly MarkdownHealer[] = createDe
 }
 
 export {
-  codeFenceHealer, createDefaultHealers, emphasisHealer, inlineCodeHealer, linksImagesHealer, mathBlockHealer, tablesHealer,
+  codeFenceHealer, createDefaultHealers, emphasisHealer, inlineCodeHealer, linksImagesHealer, mathBlockHealer, tablesHealer, taskListHealer,
 } from './healers/registry.js';
 export type { MarkdownHealer } from './healers/types.js';
